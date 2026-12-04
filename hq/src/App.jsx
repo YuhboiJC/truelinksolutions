@@ -15,6 +15,10 @@ import Newsletter from '@/pages/Newsletter';
 import NewsletterIssue from '@/pages/NewsletterIssue';
 import Services from '@/pages/Services';
 import Testimonials from '@/pages/Testimonials';
+import Inbox from './pages/Inbox';
+import Plan from './pages/Plan';
+import EmailActivity from './pages/EmailActivity';
+import Outreach from '@/pages/Outreach';
 
 export default function App() {
   const [session, setSession] = useState(undefined);
@@ -41,6 +45,10 @@ export default function App() {
           <Route element={<Layout email={session.user.email} />}>
             <Route index element={<Overview />} />
             <Route path="pipeline" element={<Pipeline />} />
+            <Route path="outreach" element={<Outreach />} />
+            <Route path="plan" element={<Plan />} />
+            <Route path="inbox" element={<Inbox />} />
+            <Route path="email-activity" element={<EmailActivity />} />
             <Route path="contacts" element={<Contacts />} />
             <Route path="contacts/:id" element={<ContactDetail />} />
             <Route path="services" element={<Services />} />

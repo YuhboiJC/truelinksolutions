@@ -13,3 +13,4 @@ web/dist/
 *.log
 release/
 node_modules/
+.claude/

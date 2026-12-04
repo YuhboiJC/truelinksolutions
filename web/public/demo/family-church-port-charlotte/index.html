@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Family Church Port Charlotte Dashboard (Demo)</title>
+<meta name="robots" content="noindex">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: an app shell in the church's own palette (cream, ink, gold) - sidebar of sections, one working pane. Single light theme on purpose: it mirrors their website. */
+:root {
+  --bg: #f3f6fa; --surface: #ffffff; --ink: #0f2540; --muted: #3f4d5e; --soft: #5f6e7e; --line: #d9e0e8;
+  --gold: #1b4468; --gold-strong: #12324f; --gold-tint: #e8eff7; --gold-mid: #a9bfd6;
+  --good: #2f7a4f; --good-tint: #e6f2ea; --warn: #9a6200; --warn-tint: #e4ecf5;
+  --serif: "Montserrat", "Inter", Arial, sans-serif;
+  --sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.55 var(--sans); }
+button { font: inherit; cursor: pointer; }
+a { color: var(--gold-strong); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.demo-bar { background: var(--ink); color: #f3f6fa; text-align: center; font-size: 12.5px; padding: 8px max(16px, env(safe-area-inset-left, 0px)) 8px max(16px, env(safe-area-inset-right, 0px)); }
+.demo-bar strong { color: var(--gold-mid); font-weight: 600; }
+.shell { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 36px); }
+.shell > * { min-width: 0; }
+aside { background: var(--surface); border-right: 1px solid var(--line); padding: 24px 16px; display: flex; flex-direction: column; gap: 24px; }
+.brand { padding: 0 8px; }
+.brand .name { font: 700 24px/1.1 var(--serif); }
+.brand .sub { font-size: 12px; color: var(--soft); margin-top: 4px; }
+nav { display: grid; gap: 2px; }
+nav button { text-align: left; background: none; border: 0; border-radius: 8px; padding: 9px 12px; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+nav button:hover { background: var(--gold-tint); color: var(--ink); }
+nav button[aria-current="page"] { background: var(--ink); color: #f3f6fa; }
+nav svg { width: 18px; height: 18px; flex: none; }
+.count { margin-left: auto; background: var(--gold); color: #fff; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 1px 7px; }
+.side-foot { margin-top: auto; font-size: 12px; color: var(--soft); padding: 0 8px; }
+main { padding: 32px max(16px, env(safe-area-inset-right, 0px)) 48px 32px; min-width: 0; }
+.wrap { max-width: 1080px; display: grid; gap: 24px; }
+.wrap > * { min-width: 0; }
+h1 { font: 700 34px/1.1 var(--serif); margin: 0; text-wrap: balance; }
+h2 { font: 600 15px/1.3 var(--sans); margin: 0; }
+.lede { color: var(--muted); margin: 6px 0 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 4px; }
+.tile .k { font-size: 12px; color: var(--soft); }
+.tile .v { font: 600 26px/1.15 var(--sans); font-variant-numeric: tabular-nums; }
+.up { color: var(--good); font-size: 12px; font-weight: 500; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 14px; min-width: 0; align-content: start; }
+.row2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
+.row2 > *, .row3 > * { min-width: 0; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.callout { background: var(--ink); color: #f3f6fa; border-radius: 12px; padding: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between; }
+.callout p { margin: 4px 0 0; color: #c3cdd9; }
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 500; }
+.btn:hover { border-color: var(--gold); }
+.btn.gold { background: var(--gold); border-color: var(--gold); color: #fff; }
+.btn.gold:hover { background: var(--gold-strong); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: var(--bg); }
+.seg button { border: 0; background: none; border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+#plan[data-billing="monthly"] .bill-annual, #plan[data-billing="annual"] .bill-monthly { display: none; }
+.was { color: var(--soft); }
+.save { color: var(--good); font-weight: 600; }
+.disc { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.25; }
+.disc small { color: var(--soft); font-size: 12px; }
+.pill { display: inline-block; font-size: 11.5px; font-weight: 500; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.ok { background: var(--good-tint); color: var(--good); }
+.pill.wait { background: var(--warn-tint); color: var(--warn); }
+.pill.soon { background: var(--gold-tint); color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; font-weight: 500; color: var(--soft); font-size: 12px; padding: 0 8px 8px 0; border-bottom: 1px solid var(--line); }
+td { padding: 9px 8px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.tbl { overflow-x: auto; }
+.tbl table { min-width: 560px; }
+.bars { display: grid; gap: 10px; }
+.bar { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; font-size: 13px; }
+.bar .track { grid-column: 1 / -1; height: 8px; background: var(--gold-tint); border-radius: 4px; }
+.bar .fill { height: 100%; background: var(--gold); border-radius: 4px; }
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: #f3f6fa; font-size: 12px; padding: 6px 9px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -110%); }
+.posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.post { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+.art { aspect-ratio: 1; max-width: 100%; padding: 20px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; color: #f3f6fa; position: relative; }
+.art .q { font: 700 22px/1.15 var(--serif); }
+.art .ref { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-mid); }
+.art .logo { position: absolute; top: 16px; left: 20px; font: 700 14px var(--serif); color: var(--gold-mid); }
+.art.a1 { background: radial-gradient(120% 90% at 80% 10%, #3f4d5e 0%, #0f2540 70%); }
+.art.a2 { background: linear-gradient(160deg, #5f6e7e, #14253a 75%); }
+.art.a3 { background: var(--gold-tint); color: var(--ink); }
+.art.a3 .ref, .art.a3 .logo { color: var(--gold-strong); }
+.art.a4 { background: radial-gradient(100% 80% at 20% 0%, #1b4468 0%, #14253a 75%); }
+.post .body { padding: 14px; display: grid; gap: 8px; flex: 1; align-content: start; }
+.post .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--soft); }
+.post .cap { font-size: 13px; color: var(--muted); }
+.post .acts { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 14px; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.day { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-height: 108px; display: grid; gap: 6px; align-content: start; font-size: 12px; }
+.day b { font-size: 12px; }
+.chip { border-radius: 6px; padding: 4px 6px; font-size: 11.5px; line-height: 1.3; }
+.chip.done { background: var(--good-tint); color: var(--good); }
+.chip.next { background: var(--warn-tint); color: var(--warn); }
+.drop { border: 1.5px dashed var(--gold-mid); border-radius: 12px; padding: 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: var(--gold-tint); }
+.chat { display: grid; gap: 10px; background: var(--bg); border-radius: 10px; padding: 14px; }
+.msg { max-width: 85%; padding: 9px 12px; border-radius: 12px; font-size: 13px; }
+.msg.them { background: var(--surface); border: 1px solid var(--line); }
+.msg.bot { background: var(--ink); color: #f3f6fa; justify-self: end; }
+.list { display: grid; gap: 0; }
+.list > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.list > div:last-child { border-bottom: 0; }
+.note { font-size: 12px; color: var(--soft); }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: #f3f6fa; padding: 10px 16px; border-radius: 8px; font-size: 13px; }
+/* calendar */
+.cal-layout { display: grid; grid-template-columns: 1.65fr 1fr; gap: 16px; align-items: start; }
+.cal-layout > * { min-width: 0; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cal-head .month { font: 700 24px/1.1 var(--serif); min-width: 170px; text-align: center; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.cal .dow { font-size: 11.5px; color: var(--soft); padding: 6px 8px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--gold-tint); }
+.cal .cell { min-height: 96px; padding: 6px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cal .cell.out { background: #f3f7fb; }
+.cal .cell.out .num { color: #a3afbf; }
+.cal .num { font-size: 12px; font-weight: 500; width: 22px; height: 22px; display: grid; place-items: center; }
+.cal .cell.today .num { background: var(--ink); color: #f3f6fa; border-radius: 999px; }
+.ev { border: 0; text-align: left; font-size: 11px; line-height: 1.25; padding: 3px 5px; border-radius: 5px; background: var(--gold-tint); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev.special { background: var(--gold); color: #fff; font-weight: 500; }
+.ev.closed { background: #e0e7ef; color: var(--soft); }
+.ev[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 1px; }
+.agenda { display: grid; gap: 0; }
+.agenda button { display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: center; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 10px 4px; color: var(--ink); }
+.agenda button:last-child { border-bottom: 0; }
+.agenda button:hover { background: var(--gold-tint); }
+.agenda .date { text-align: center; line-height: 1.1; }
+.agenda .date b { display: block; font: 700 22px var(--serif); }
+.agenda .date span { font-size: 11px; color: var(--soft); text-transform: uppercase; letter-spacing: .06em; }
+.progress { height: 14px; background: var(--gold-tint); border-radius: 999px; overflow: hidden; }
+.progress > div { height: 100%; background: var(--gold); border-radius: 999px; transition: width .4s ease; }
+.food boxes { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; }
+.food boxes i { aspect-ratio: 1; border-radius: 3px; background: var(--gold-tint); border: 1px solid var(--gold-mid); }
+.food boxes i.on { background: var(--gold); border-color: var(--gold); }
+.ev-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.ev-grid > * { min-width: 0; }
+.facts { display: grid; gap: 10px; }
+.facts div { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; }
+.facts svg { width: 18px; height: 18px; flex: none; color: var(--gold-strong); margin-top: 2px; }
+.person { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.person:last-child { border-bottom: 0; }
+.person .grow { flex: 1; min-width: 0; }
+.avatar { width: 30px; height: 30px; border-radius: 999px; background: var(--ink); color: #f3f6fa; display: grid; place-items: center; font-size: 11px; font-weight: 600; flex: none; }
+.avatar.gold { background: var(--gold); }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form label { display: grid; gap: 4px; font-size: 12px; color: var(--soft); }
+.form input, .form select, .composer input { font: inherit; font-size: 13.5px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); min-width: 0; }
+.form .full { grid-column: 1 / -1; }
+.tabs-mini { display: flex; gap: 6px; flex-wrap: wrap; }
+/* messages */
+.msgr { display: grid; grid-template-columns: 250px minmax(0, 1fr); height: 620px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.chans { border-right: 1px solid var(--line); padding: 12px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+.chans h3 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); margin: 12px 10px 4px; font-weight: 500; }
+.chan { display: flex; justify-content: space-between; gap: 8px; align-items: center; border: 0; background: none; text-align: left; padding: 7px 10px; border-radius: 8px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.chan:hover { background: var(--gold-tint); color: var(--ink); }
+.chan[aria-current="true"] { background: var(--ink); color: #f3f6fa; }
+.chan .unread { background: var(--gold); color: #fff; border-radius: 999px; font-size: 11px; font-weight: 600; padding: 0 7px; }
+.thread { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.thread-head { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+.thread-head p { margin: 2px 0 0; font-size: 12px; color: var(--soft); }
+.msgs { flex: 1; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.m { display: flex; gap: 10px; }
+.m .who { font-weight: 600; font-size: 13px; }
+.m .time { font-size: 11.5px; color: var(--soft); margin-left: 6px; font-weight: 400; }
+.m p { margin: 2px 0 0; font-size: 13.5px; }
+.m .sys { font-size: 12px; color: var(--good); margin-top: 4px; }
+.mention { background: var(--gold-tint); color: var(--gold-strong); font-weight: 600; border-radius: 4px; padding: 0 3px; }
+.composer { border-top: 1px solid var(--line); padding: 12px; display: flex; gap: 8px; position: relative; }
+.composer input { flex: 1; }
+.suggest { position: absolute; bottom: 60px; left: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(10, 10, 8, .14); min-width: 280px; max-width: calc(100% - 24px); overflow: hidden; z-index: 5; }
+.suggest button { display: flex; justify-content: space-between; gap: 12px; width: 100%; border: 0; background: none; padding: 8px 12px; text-align: left; font-size: 13px; color: var(--ink); }
+.suggest button span { color: var(--soft); font-size: 12px; }
+.suggest button:hover, .suggest button.on { background: var(--gold-tint); }
+.groupform { padding: 18px; display: grid; gap: 14px; overflow-y: auto; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px; }
+.checks label { display: flex; gap: 8px; align-items: center; font-size: 13px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+.checks input { accent-color: var(--gold); }
+@media (max-width: 860px) {
+  .cal-layout, .ev-grid { grid-template-columns: 1fr; }
+  .cal .cell { min-height: 54px; padding: 3px; }
+  .ev { font-size: 0; height: 7px; padding: 0; }
+  .form { grid-template-columns: 1fr; }
+  .msgr { grid-template-columns: 1fr; height: auto; }
+  .chans { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .chans h3 { display: none; }
+  .msgs { max-height: 420px; }
+  .shell { grid-template-columns: 1fr; }
+  aside { border-right: 0; border-bottom: 1px solid var(--line); padding: 16px max(16px, env(safe-area-inset-left, 0px)) 8px; gap: 12px; }
+  nav { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; padding-bottom: 8px; }
+  .side-foot { display: none; }
+  main { padding: 20px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
+  .row2, .row3 { grid-template-columns: 1fr; }
+  .week { grid-template-columns: repeat(7, minmax(92px, 1fr)); overflow-x: auto; }
+}
+@media (prefers-reduced-motion: no-preference) { section[data-page] { animation: in .25s ease-out; } @keyframes in { from { opacity: .4; } to { opacity: 1; } } }
+</style>
+</head>
+<body>
+<div class="demo-bar"><strong>Demo preview</strong> · Every number on this page is a sample to show how your dashboard works. Your real numbers appear once your new site is live.</div>
+<div class="shell">
+  <aside>
+    <div class="brand"><div class="name">Family Church Port Charlotte</div><div class="sub">Port Charlotte, FL · Ministry dashboard</div></div>
+    <nav aria-label="Dashboard sections">
+      <button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+      <button data-go="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 18h2"/></svg>Calendar</button>
+      <button data-go="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h12v9H8l-4 3z"/><path d="M10 16h6l4 3V8h-2"/></svg>Messages<span class="count" id="msgCount">3</span></button>
+      <button data-go="website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Website</button>
+      <button data-go="content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg>Weekly content<span class="count" id="reviewCount">4</span></button>
+      <button data-go="email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email &amp; people</button>
+      <button data-go="assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>AI helpers</button>
+      <button data-go="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>Plan &amp; billing</button>
+    </nav>
+    <div class="side-foot">Managed by TrueLink Solutions<br>Questions? Reply to any email from us.</div>
+  </aside>
+
+  <main>
+    <!-- HOME -->
+    <section class="wrap" data-page="home" id="home">
+      <div>
+        <h1>Good morning, Family Church Port Charlotte</h1>
+        <p class="lede">Here's how your ministry reached people online this month. <span class="note">(sample numbers)</span></p>
+      </div>
+      <div class="callout">
+        <div><h2 style="color:#f3f6fa">This week's posts are ready for review</h2><p>Made from Sunday's sermon: 4 posts with graphics, a short sermon clip, sermon notes and a newsletter draft.</p></div>
+        <button class="btn gold" data-go="content">Review this week</button>
+      </div>
+      <div class="tiles">
+        <div class="tile"><span class="k">Website visitors this month</span><span class="v">1,284</span><span class="up">▲ 18% vs last month</span></div>
+        <div class="tile"><span class="k">Average time on site</span><span class="v">2m 41s</span><span class="up">▲ 22 seconds</span></div>
+        <div class="tile"><span class="k">Newsletter opened by</span><span class="v">58%</span><span class="up">239 people opened it</span></div>
+        <div class="tile"><span class="k">People reached on Facebook &amp; Instagram</span><span class="v">6,940</span><span class="up">▲ 31% vs last month</span></div>
+      </div>
+      <div class="card" id="homeEvent"></div>
+      <div class="row2">
+        <div class="card">
+          <h2>Website visitors, last 30 days</h2>
+          <div class="chart" id="homeChart"></div>
+        </div>
+        <div class="card">
+          <h2>Your AI helpers this month</h2>
+          <div class="list">
+            <div><span>Questions answered on your website</span><b>96</b></div>
+            <div><span>Passed to a person (prayer, care)</span><b>6</b></div>
+            <div><span>Care & Support requests</span><b>11</b></div>
+            <div><span>Posts made from sermons</span><b>28</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section class="wrap" data-page="calendar" id="calendar" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap">
+        <div><h1>Calendar</h1><p class="lede">Every service and event, who's leading it, who's helping, and how close you are to each goal. <span class="note">(sample events and names)</span></p></div>
+        <button class="btn gold" id="addEventBtn">+ Add an event</button>
+      </div>
+      <div class="card" id="addEventCard" hidden>
+        <h2>Add an event</h2>
+        <form class="form" id="addEventForm">
+          <label class="full">Event name<input name="title" required placeholder="e.g. Christmas food drive"></label>
+          <label>Date<input name="date" type="date" required value="2026-12-12"></label>
+          <label>Start time<input name="time" type="time" value="10:00"></label>
+          <label>Where<select name="where"><option>Port Charlotte campus · 20035 Quesada Ave</option><option>Port Charlotte campus · Fellowship Hall (sample room)</option><option>Off site (add details later)</option></select></label>
+          <label>Who's leading it<select name="lead" id="leadSelect"></select></label>
+          <label>Volunteers needed<input name="need" type="number" min="0" value="10"></label>
+          <label>Fundraising goal ($, optional)<input name="goal" type="number" min="0" placeholder="Leave blank if none"></label>
+          <div class="full" style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="cancelEvent">Cancel</button><button class="btn gold">Add to calendar</button></div>
+        </form>
+      </div>
+      <div class="cal-layout">
+        <div class="card">
+          <div class="cal-head">
+            <button class="btn" id="prevMonth" aria-label="Previous month">‹</button>
+            <span class="month" id="monthLabel"></span>
+            <button class="btn" id="nextMonth" aria-label="Next month">›</button>
+          </div>
+          <div class="cal" id="calGrid"></div>
+          <p class="note" style="margin:0">Gold = special events. Light = weekly services. Click any event for details.</p>
+        </div>
+        <div class="card"><h2 id="agendaTitle">Coming up</h2><div class="agenda" id="agenda"></div></div>
+      </div>
+      <div id="eventDetail"></div>
+    </section>
+
+    <!-- MESSAGES -->
+    <section class="wrap" data-page="messages" id="messages" hidden>
+      <div><h1>Messages</h1><p class="lede">Talk with your leaders and teams in one place. Type <b>@</b> to ping a person or a whole team, like <span class="mention">@ushers</span>. <span class="note">(sample names and messages)</span></p></div>
+      <div class="msgr">
+        <div class="chans" id="chanList"></div>
+        <div class="thread" id="thread"></div>
+      </div>
+      <p class="note" style="margin:0">Everyone you ping gets a notification by email right away, even if they're not logged in.</p>
+    </section>
+
+    <!-- WEBSITE -->
+    <section class="wrap" data-page="website" id="website" hidden>
+      <div><h1>Website</h1><p class="lede">Who's visiting familychurchpc.com and what they look at. <span class="note">(sample numbers)</span></p></div>
+      <div class="tiles">
+        <div class="tile"><span class="k">Visitors</span><span class="v">1,284</span><span class="up">▲ 18%</span></div>
+        <div class="tile"><span class="k">First-time visitors</span><span class="v">872</span><span class="up">68% of all visitors</span></div>
+        <div class="tile"><span class="k">Average time on site</span><span class="v">2m 41s</span><span class="up">▲ 22 seconds</span></div>
+        <div class="tile"><span class="k">"Plan a visit" forms sent</span><span class="v">14</span><span class="up">▲ 5 vs last month</span></div>
+      </div>
+      <div class="card"><h2>Visitors per day</h2><div class="chart" id="webChart"></div><p class="note">Sundays are the busiest day. Hover the line for each day.</p></div>
+      <div class="row3">
+        <div class="card"><h2>Most visited pages</h2><div class="bars" id="pages"></div></div>
+        <div class="card"><h2>How people found you</h2><div class="bars" id="sources"></div></div>
+        <div class="card"><h2>What they use</h2><div class="bars" id="devices"></div><p class="note">Most visitors are on phones, so the new site is built for phones first.</p></div>
+      </div>
+    </section>
+
+    <!-- CONTENT -->
+    <section class="wrap" data-page="content" id="content" hidden>
+      <div><h1>Weekly content</h1><p class="lede">One sermon in, a full week of posts out. Approve what you like, change anything, and we'll make the rest.</p></div>
+      <div class="drop">
+        <div><h2>This week's sermon</h2><p class="note" style="margin:4px 0 0">Picked up automatically from your YouTube channel on Sunday at 2:15 PM · transcript ready</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-toast="In the real dashboard, you paste a YouTube link here.">Paste a YouTube link</button><button class="btn" data-toast="In the real dashboard, you upload a video or audio file here.">Upload a file</button></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:12px"><h2>Posts for this week</h2><button class="btn gold" id="approveAll">Approve all</button></div>
+      <div class="posts" id="posts"></div>
+      <div class="card">
+        <h2>This week at a glance</h2>
+        <div class="week" id="week"></div>
+      </div>
+      <div class="card">
+        <h2>How last week's posts did</h2>
+        <div class="tbl"><table>
+          <thead><tr><th>Post</th><th>Where</th><th class="n">Seen by</th><th class="n">Likes</th><th class="n">Shares</th><th class="n">Comments</th></tr></thead>
+          <tbody>
+            <tr><td>Sermon quote: "A place to belong"</td><td>Facebook</td><td class="n">1,920</td><td class="n">143</td><td class="n">38</td><td class="n">22</td></tr>
+            <tr><td>Family Groups invite</td><td>Facebook</td><td class="n">1,410</td><td class="n">97</td><td class="n">41</td><td class="n">15</td></tr>
+            <tr><td>Sermon clip: 60 seconds on grace</td><td>Instagram</td><td class="n">1,265</td><td class="n">188</td><td class="n">19</td><td class="n">11</td></tr>
+            <tr><td>Young Adults group invite</td><td>Instagram</td><td class="n">830</td><td class="n">74</td><td class="n">9</td><td class="n">6</td></tr>
+            <tr><td>Midweek devotional</td><td>Facebook</td><td class="n">795</td><td class="n">61</td><td class="n">12</td><td class="n">8</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- EMAIL -->
+    <section class="wrap" data-page="email" id="email" hidden>
+      <div><h1>Email &amp; people</h1><p class="lede">Your newsletter list and how each issue did. <span class="note">(sample numbers and sample names)</span></p></div>
+      <div class="tiles">
+        <div class="tile"><span class="k">People on your email list</span><span class="v">412</span><span class="up">▲ 23 this month</span></div>
+        <div class="tile"><span class="k">Opened the last newsletter</span><span class="v">58%</span><span class="up">239 people</span></div>
+        <div class="tile"><span class="k">Clicked a link in it</span><span class="v">14%</span><span class="up">57 people</span></div>
+        <div class="tile"><span class="k">Unsubscribed</span><span class="v">2</span><span class="up">Very healthy</span></div>
+      </div>
+      <div class="row2">
+        <div class="card"><h2>Email list growth, last 6 months</h2><div class="chart" id="listChart"></div></div>
+        <div class="card"><h2>Newest sign-ups</h2>
+          <div class="list">
+            <div><span>Sample Person A<br><span class="note">From the "Plan a visit" form</span></span><span class="note">Oct 15</span></div>
+            <div><span>Sample Person B<br><span class="note">From the newsletter sign-up</span></span><span class="note">Oct 14</span></div>
+            <div><span>Sample Person C<br><span class="note">From the chat assistant</span></span><span class="note">Oct 12</span></div>
+            <div><span>Sample Person D<br><span class="note">From the Care & Support form</span></span><span class="note">Oct 9</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card"><h2>Recent newsletters</h2>
+        <div class="tbl"><table>
+          <thead><tr><th>Newsletter</th><th>Sent</th><th class="n">Sent to</th><th class="n">Opened</th><th class="n">Clicked</th></tr></thead>
+          <tbody>
+            <tr><td>The Family Table: October</td><td>Oct 3</td><td class="n">405</td><td class="n">58%</td><td class="n">14%</td></tr>
+            <tr><td>Weekly: Sermon notes and this week's events</td><td>Sep 29</td><td class="n">401</td><td class="n">55%</td><td class="n">12%</td></tr>
+            <tr><td>Weekly: Kineo Ministry School starts soon</td><td>Sep 22</td><td class="n">398</td><td class="n">61%</td><td class="n">19%</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ASSISTANT -->
+    <section class="wrap" data-page="assistant" id="assistant" hidden>
+      <div><h1>AI helpers</h1><p class="lede">Your helpers work day and night and always hand prayer and pastoral needs to a real person.</p></div>
+      <div class="card"><h2>Your helpers</h2>
+        <div class="tbl"><table>
+          <thead><tr><th>Helper</th><th>What it does</th><th>Status</th><th class="n">This month</th></tr></thead>
+          <tbody>
+            <tr><td><b>Website chat assistant</b></td><td>Answers visitors' questions about service times, both campuses, ministries and how to get involved</td><td><span class="pill ok">Working</span></td><td class="n">96 questions</td></tr>
+            <tr><td><b>Sermon-to-content</b></td><td>Turns each Sunday sermon into posts, graphics, notes and a newsletter draft</td><td><span class="pill ok">Working</span></td><td class="n">4 sermons</td></tr>
+            <tr><td><b>Website updates</b></td><td>Keeps events, sermons and announcements current on the website</td><td><span class="pill ok">Working</span></td><td class="n">9 updates</td></tr>
+            <tr><td><b>Care & Support scheduling</b></td><td>Takes care and prayer-visit requests and sends reminders</td><td><span class="pill soon">Coming next</span></td><td class="n">–</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="row2">
+        <div class="card"><h2>A sample conversation</h2>
+          <div class="chat">
+            <div class="msg them">Hi! What time is service on Sunday in Port Charlotte?</div>
+            <div class="msg bot">Good morning! Sunday worship at our Port Charlotte campus is at 9:00 and 10:30 AM at 20035 Quesada Ave. Worship en Español is at 10:30 AM. Would you like directions, or to let us know you're coming?</div>
+            <div class="msg them">Is there anything for my kids?</div>
+            <div class="msg bot">Yes! Families are at the heart of Family Church Port Charlotte. I can have someone from our team reach out with details. What's the best email for you?</div>
+          </div>
+        </div>
+        <div class="card"><h2>What people ask most</h2><div class="bars" id="questions"></div></div>
+      </div>
+    </section>
+
+    <!-- PLAN -->
+    <section class="wrap" data-page="plan" id="plan" data-billing="monthly" hidden>
+      <div><h1>Plan &amp; billing</h1><p class="lede">Everything included in your plan, and your payments in one place. No setup or build fees.</p></div>
+      <div class="row2">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><h2 style="font:700 24px var(--serif)">Legacy plan</h2><span class="pill ok">Active</span></div>
+          <p class="note" style="margin:0">Sample plan view. Every benefit of your plan is live within 24 hours of signing up.</p>
+          <div class="list">
+            <div><span>Church website + ministry group website, built and hosted</span><span class="pill ok">Included</span></div>
+            <div><span>Full website management (we make the changes)</span><span class="pill ok">Included</span></div>
+            <div><span>familychurchpc.com domain, renewed for you</span><span class="pill ok">Included</span></div>
+            <div><span>24/7 website chat assistant and custom AI helpers</span><span class="pill ok">Included</span></div>
+            <div><span>Weekly sermon-to-content: 4 clips + 5 graphic posts</span><span class="pill ok">Included</span></div>
+            <div><span>Weekly newsletter, sermon notes and blog post</span><span class="pill ok">Included</span></div>
+            <div><span>Livestream setup and support</span><span class="pill ok">Included</span></div>
+            <div><span>Online giving, events and team messaging</span><span class="pill ok">Included</span></div>
+            <div><span>This dashboard, for your whole team</span><span class="pill ok">Included</span></div>
+            <div><span>Monthly 1-hour strategy call and priority support</span><span class="pill ok">Included</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <h2>Payment</h2>
+            <div class="seg" role="group" aria-label="Billing period">
+              <button data-bill="monthly" aria-pressed="true">Monthly</button>
+              <button data-bill="annual" aria-pressed="false">Annual</button>
+            </div>
+          </div>
+          <div class="list bill-monthly">
+            <div><span>Legacy plan</span><span>$997.00 / month</span></div>
+            <div><span><b>You pay</b></span><b>$997.00 / month</b></div>
+            <div><span>Commitment</span><span class="pill ok">Month to month</span></div>
+          </div>
+          <div class="list bill-annual">
+            <div><span>Legacy plan, billed yearly</span><span class="was">$11,964.00 / year at monthly pricing</span></div>
+            <div><span><b>You pay</b></span><b>$9,970.00 / year</b></div>
+            <div><span>Works out to</span><b>$831 / month</b></div>
+            <div><span>You save vs. monthly</span><span class="save">$1,994.00 a year</span></div>
+          </div>
+          <div class="list">
+            <div><span>Paying with</span><span>Bank account (example)</span></div>
+            <div><span>Auto-pay</span><span class="pill ok">On</span></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" data-toast="In the real dashboard, this opens a secure Stripe page to update your card or bank account.">Update payment method</button>
+            <button class="btn" data-toast="In the real dashboard, this opens a secure Stripe page to switch between monthly and yearly billing. You keep every feature of your plan.">Switch billing period</button>
+          </div>
+          <p class="note" style="margin:0">Card and bank details are kept by Stripe, never by TrueLink. Month to month, no setup fees, cancel any time.</p>
+        </div>
+      </div>
+      <div class="card"><h2>Invoices</h2>
+        <div class="tbl"><table>
+          <thead><tr><th>Invoice</th><th>Date</th><th class="n">Regular</th><th class="n">Annual savings</th><th class="n">Amount</th><th>Status</th></tr></thead>
+          <tbody class="bill-monthly">
+            <tr><td>Legacy plan, monthly</td><td>Dec 1 (example)</td><td class="n">$997.00</td><td class="n">&ndash;</td><td class="n"><b>$997.00</b></td><td><span class="pill soon">Upcoming</span></td></tr>
+            <tr><td>Legacy plan, monthly</td><td>Nov 1 (example)</td><td class="n">$997.00</td><td class="n">&ndash;</td><td class="n"><b>$997.00</b></td><td><span class="pill wait">Due</span></td></tr>
+          </tbody>
+          <tbody class="bill-annual">
+            <tr><td>Legacy plan, yearly</td><td>Dec 1 (example)</td><td class="n">$11,964.00</td><td class="n"><span class="save">$1,994.00</span></td><td class="n"><b>$9,970.00</b></td><td><span class="pill wait">Due</span></td></tr>
+          </tbody>
+        </table></div>
+        <p class="note" style="margin:0">Sample invoices. Your real invoices appear here once billing starts, and Stripe emails a receipt for each payment.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const pages = ['home', 'calendar', 'messages', 'website', 'content', 'email', 'assistant', 'plan'];
+
+  function show(name) {
+    if (!pages.includes(name)) name = 'home';
+    $$('section[data-page]').forEach((s) => { s.hidden = s.dataset.page !== name; });
+    $$('nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.go === name ? 'page' : 'false'));
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('click', (e) => {
+    const go = e.target.closest('[data-go]');
+    if (go) { show(go.dataset.go); try { history.replaceState(null, '', '#' + go.dataset.go); } catch (_) {} }
+    const bill = e.target.closest('[data-bill]');
+    if (bill) {
+      $('#plan').dataset.billing = bill.dataset.bill;
+      $$('[data-bill]').forEach((b) => b.setAttribute('aria-pressed', b === bill ? 'true' : 'false'));
+    }
+    const t = e.target.closest('[data-toast]');
+    if (t) toast(t.dataset.toast);
+  });
+  function toast(msg) {
+    const el = document.createElement('div');
+    el.className = 'toast'; el.textContent = msg; el.setAttribute('role', 'status');
+    document.body.appendChild(el); setTimeout(() => el.remove(), 2600);
+  }
+
+  // ---------- sample data (deterministic) ----------
+  const days = [];
+  const start = new Date(2026, 9, 31);
+  for (let i = 0; i < 30; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    const dow = d.getDay();
+    const base = 30 + i * 0.45;
+    const lift = dow === 0 ? 34 : dow === 2 ? 16 : dow === 1 ? 6 : 0;
+    const wobble = ((i * 37) % 9) - 4;
+    days.push({ d, v: Math.round(base + lift + wobble) });
+  }
+  const fmtDay = (d) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+
+  function lineChart(el, rows, opts) {
+    const W = 640, H = opts.h || 220, L = 36, R = 12, T = 12, B = 28;
+    const max = Math.ceil(Math.max(...rows.map((r) => r.v)) / 20) * 20;
+    const x = (i) => L + (i / (rows.length - 1)) * (W - L - R);
+    const y = (v) => T + (1 - v / max) * (H - T - B);
+    const ticks = [0, max / 2, max];
+    const path = rows.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(r.v).toFixed(1)}`).join('');
+    const area = `${path}L${x(rows.length - 1)} ${y(0)}L${x(0)} ${y(0)}Z`;
+    const labels = opts.labels || [];
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.aria}">
+      ${ticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="#d9e0e8"/><text x="${L - 8}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="#5f6e7e">${t}</text>`).join('')}
+      <path d="${area}" fill="#1b4468" fill-opacity="0.12"/>
+      <path d="${path}" fill="none" stroke="#1b4468" stroke-width="2" stroke-linejoin="round"/>
+      ${labels.map((l) => `<text x="${x(l.i)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#5f6e7e">${l.t}</text>`).join('')}
+      <circle r="5" fill="#1b4468" stroke="#ffffff" stroke-width="2" cx="${x(rows.length - 1)}" cy="${y(rows.at(-1).v)}"/>
+      <line class="cross" y1="${T}" y2="${H - B}" stroke="#3f4d5e" stroke-dasharray="3 3" visibility="hidden"/>
+      <circle class="dot" r="5" fill="#1b4468" stroke="#ffffff" stroke-width="2" visibility="hidden"/>
+      <rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" class="hit"/>
+    </svg><div class="tip" hidden></div>`;
+    const svg = el.querySelector('svg'), tip = el.querySelector('.tip'), cross = el.querySelector('.cross'), dot = el.querySelector('.dot');
+    svg.addEventListener('pointermove', (e) => {
+      const r = svg.getBoundingClientRect();
+      const px = ((e.clientX - r.left) / r.width) * W;
+      const i = Math.max(0, Math.min(rows.length - 1, Math.round(((px - L) / (W - L - R)) * (rows.length - 1))));
+      cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
+      dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(rows[i].v)); dot.setAttribute('visibility', 'visible');
+      tip.hidden = false; tip.textContent = opts.tip(rows[i]);
+      tip.style.left = (x(i) / W) * r.width + 'px'; tip.style.top = (y(rows[i].v) / H) * r.height + 'px';
+    });
+    svg.addEventListener('pointerleave', () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); });
+  }
+  const weekLabels = [0, 7, 14, 21, 29].map((i) => ({ i, t: days[i].d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) }));
+  lineChart($('#homeChart'), days, { aria: 'Website visitors per day, last 30 days', labels: weekLabels, tip: (r) => `${fmtDay(r.d)}: ${r.v} visitors` });
+  lineChart($('#webChart'), days, { aria: 'Website visitors per day', labels: weekLabels, h: 240, tip: (r) => `${fmtDay(r.d)}: ${r.v} visitors` });
+  const months = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+  const list = [318, 334, 351, 370, 389, 412].map((v, i) => ({ v, m: months[i] }));
+  lineChart($('#listChart'), list, { aria: 'Email list size by month', labels: list.map((r, i) => ({ i, t: r.m })), tip: (r) => `${r.m}: ${r.v} people` });
+
+  function bars(el, rows) {
+    const max = Math.max(...rows.map((r) => r[1]));
+    el.innerHTML = rows.map(([k, v, suffix]) => `<div class="bar"><span>${k}</span><b style="font-variant-numeric:tabular-nums">${v}${suffix || ''}</b><div class="track"><div class="fill" style="width:${(v / max) * 100}%"></div></div></div>`).join('');
+  }
+  bars($('#pages'), [['Home', 1102], ['Sermons & live stream', 486], ['Plan a visit', 341], ['Care & Support', 298], ['Give', 154]]);
+  bars($('#sources'), [['Google search', 44, '%'], ['Facebook & Instagram', 27, '%'], ['Typed the address', 18, '%'], ['YouTube', 11, '%']]);
+  bars($('#devices'), [['Phone', 71, '%'], ['Computer', 24, '%'], ['Tablet', 5, '%']]);
+  bars($('#questions'), [['Service times & locations', 34], ['Family Groups sign-ups', 21], ['Students & Young Adults', 14], ['FC Kids', 12], ['Giving', 9], ['Prayer requests (to a person)', 6]]);
+
+  // ---------- posts ----------
+  const posts = [
+    { art: 'a1', q: 'A place to belong.', ref: 'Sample sermon quote', when: 'Mon 9:00 AM', where: 'Facebook + Instagram', cap: 'This Sunday we were reminded that God meets us right where we are. Missed it? Watch the full message on our YouTube channel.', s: 'ok' },
+    { art: 'a3', q: 'Family Groups this Sunday', ref: '9:00 & 10:30 AM · Port Charlotte', when: 'Thu 8:00 AM', where: 'Facebook', cap: 'Family Groups meet this Sunday at 9:00 and 10:30 AM. Come as you are, and our Care & Support team is available to pray with you.', s: 'wait' },
+    { art: 'a2', q: '"Be still, and know that I am God."', ref: 'Psalm 46:10', when: 'Wed 7:00 AM', where: 'Instagram', cap: 'A midweek reminder from Sunday’s message. Take a quiet minute with this verse today.', s: 'wait' },
+    { art: 'a4', q: 'Bring a friend this Sunday', ref: 'Port Charlotte · 9:00 & 10:30 AM', when: 'Fri 5:00 PM', where: 'Facebook + Instagram', cap: 'Everyone is welcome at Family Church Port Charlotte. Join us Sunday at 9:00 or 10:30 AM, and stay after to say hi!', s: 'wait' },
+  ];
+  const postsEl = $('#posts');
+  function renderPosts() {
+    postsEl.innerHTML = posts.map((p, i) => `<article class="post">
+      <div class="art ${p.art}"><span class="logo">Family Church Port Charlotte</span><div class="q">${p.q}</div><div class="ref">${p.ref}</div></div>
+      <div class="body"><div class="meta"><span>${p.when} · ${p.where}</span>${p.s === 'ok' ? '<span class="pill ok">Approved</span>' : '<span class="pill wait">Needs review</span>'}</div><div class="cap">${p.cap}</div></div>
+      <div class="acts">${p.s === 'ok' ? `<button class="btn" data-copy="${i}">Copy caption</button><button class="btn" data-toast="In the real dashboard, this downloads the graphic.">Download</button>` : `<button class="btn gold" data-approve="${i}">Approve</button><button class="btn" data-toast="In the real dashboard, you can edit the caption right here.">Edit</button><button class="btn" data-toast="In the real dashboard, the AI makes a new version from your note.">Redo</button>`}</div>
+    </article>`).join('');
+    const n = posts.filter((p) => p.s !== 'ok').length;
+    $('#reviewCount').textContent = n; $('#reviewCount').hidden = n === 0;
+  }
+  postsEl.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-approve]');
+    if (a) { posts[+a.dataset.approve].s = 'ok'; renderPosts(); renderWeek(); toast('Approved. It will be ready to post on schedule.'); }
+    const c = e.target.closest('[data-copy]');
+    if (c) {
+      const text = posts[+c.dataset.copy].cap;
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('Caption copied'), () => toast('Caption: ' + text.slice(0, 40) + '…'));
+    }
+  });
+  $('#approveAll').addEventListener('click', () => { posts.forEach((p) => (p.s = 'ok')); renderPosts(); renderWeek(); toast('All posts approved for this week'); });
+
+  function renderWeek() {
+    const plan = [
+      ['Mon', [['Sermon quote', 0]]], ['Thu', [['Family Groups invite', 1]]], ['Wed', [['Verse of the week', 2], ['Newsletter goes out', -1]]],
+      ['Tue', [['Sermon clip', -2]]], ['Fri', [['Bring a friend', 3]]], ['Sat', []], ['Sun', [['Live stream 10:30 AM', -3]]],
+    ];
+    $('#week').innerHTML = plan.map(([d, items]) => `<div class="day"><b>${d}</b>${items.map(([t, i]) => {
+      const ok = i >= 0 ? posts[i].s === 'ok' : true;
+      return `<span class="chip ${ok ? 'done' : 'next'}">${ok ? '✓ ' : ''}${t}${ok ? '' : ' · needs review'}</span>`;
+    }).join('') || '<span class="note">Rest day</span>'}</div>`).join('');
+  }
+  renderPosts(); renderWeek();
+
+  // ================= shared: people & teams (sample) =================
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const people = [
+    { id: 'dana', name: 'Dana R.', role: 'Outreach lead', phone: '(941) 555-0142', teams: ['outreach', 'leaders'] },
+    { id: 'marcus', name: 'Marcus T.', role: 'Head usher', phone: '(941) 555-0117', teams: ['ushers', 'leaders', 'outreach'] },
+    { id: 'kevin', name: 'Kevin L.', role: 'Usher', phone: '(941) 555-0163', teams: ['ushers'] },
+    { id: 'tasha', name: 'Tasha W.', role: 'Usher', phone: '(941) 555-0188', teams: ['ushers', 'kids'] },
+    { id: 'luis', name: 'Luis M.', role: 'Usher', phone: '(941) 555-0129', teams: ['ushers', 'outreach'] },
+    { id: 'grace', name: 'Grace P.', role: 'Worship leader', phone: '(941) 555-0151', teams: ['worship', 'leaders'] },
+    { id: 'ben', name: 'Ben S.', role: 'Care & Support coordinator', phone: '(941) 555-0176', teams: ['care', 'leaders'] },
+    { id: 'amy', name: 'Amy K.', role: 'Kids ministry lead', phone: '(941) 555-0134', teams: ['kids', 'leaders'] },
+  ];
+  const P = Object.fromEntries(people.map((p) => [p.id, p]));
+  const initials = (n) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const teams = [
+    { id: 'leaders', handle: 'leaders', name: 'All leaders' },
+    { id: 'ushers', handle: 'ushers', name: 'Ushers' },
+    { id: 'worship', handle: 'worship', name: 'Worship team' },
+    { id: 'outreach', handle: 'outreach', name: 'Outreach' },
+    { id: 'care', handle: 'care', name: 'Care & Support' },
+    { id: 'kids', handle: 'kids', name: 'Kids ministry' },
+  ];
+  const teamMembers = (tid) => people.filter((p) => p.teams.includes(tid));
+
+  // ================= CALENDAR =================
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const PG = 'Port Charlotte campus · 20035 Quesada Ave';
+  const PC = 'Port Charlotte campus · Fellowship Hall (sample room)';
+  const recurring = [
+    { dow: 0, title: 'Sunday worship', time: '9:00 AM', where: PG },
+    { dow: 0, title: 'Sunday worship', time: '10:30 AM', where: PG },
+    { dow: 0, title: 'Family Groups', time: '10:30 AM', where: PC },
+    { dow: 3, title: 'Midweek prayer (sample)', time: '6:30 PM', where: PC },
+  ];
+  let nextId = 100;
+  const events = [
+    { id: 1, date: '2026-12-04', title: 'Worship & prayer night', time: '7:00 PM', where: PC, lead: 'grace', need: 6, vols: [['grace', 'Leading worship'], ['ben', 'Prayer team'], ['amy', 'Welcome table']] },
+    { id: 2, date: '2026-12-11', title: 'Young Adults group', time: '7:00 PM', where: PG, lead: 'luis', need: 4, vols: [['luis', 'Host'], ['tasha', 'Snacks']] },
+    { id: 3, date: '2026-12-18', title: 'Food drive packing night', time: '6:00 PM', where: PG, lead: 'marcus', need: 15, vols: [['marcus', 'Packing lead'], ['kevin', 'Packing'], ['tasha', 'Packing'], ['luis', 'Packing'], ['dana', 'Check-in lists'], ['amy', 'Kids corner'], ['grace', 'Packing'], ['ben', 'Packing']] },
+    {
+      id: 4, date: '2026-12-19', title: 'Community Food Drive (sample)', time: '9:00 AM to 12:00 PM', where: PG + ' (parking lot)', lead: 'dana', colead: 'marcus', need: 25,
+      goal: 3000, unit: 25, unitName: 'food boxes', note: 'Each $25 fills one food box for a local family.',
+      gifts: [['Sample Giver A', 250, 'Nov 1'], ['Anonymous', 100, 'Nov 1'], ['Sample Giver B', 75, 'Oct 31'], ['Sample Giver C', 500, 'Oct 30'], ['Sample Giver D', 25, 'Oct 29'], ['Anonymous', 50, 'Oct 28'], ['Sample Giver E', 150, 'Oct 27']],
+      giverCount: 38, raised: 2140,
+      vols: [['marcus', 'Co-lead · traffic'], ['kevin', 'Loading cars'], ['tasha', 'Greeters'], ['luis', 'Loading cars'], ['amy', 'Kids & families'], ['ben', 'Prayer tent'], ['grace', 'Greeters']],
+      extraVols: 10,
+    },
+    { id: 6, date: '2026-12-13', title: 'Heaven\'s Greatest Gift: Christmas worship', time: '6:00 PM', where: PG, lead: 'grace', need: 12, vols: [['grace', 'Worship lead'], ['ben', 'Prayer team'], ['amy', 'Kids check-in']] },
+    { id: 5, date: '2026-12-24', title: 'Christmas Eve Candlelight Services', time: '4:00 PM and 6:00 PM', where: PG, lead: 'grace', need: 20, vols: [['grace', 'Worship lead'], ['amy', 'Preschool care (birth to 3)'], ['luis', 'Greeters']] },
+  ];
+  let view = { y: 2026, m: 11 };
+  let selected = 4;
+  const today = new Date(2026, 11, 1);
+  const pad = (n) => String(n).padStart(2, '0');
+  const iso = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+  const eventsOn = (y, m, d) => {
+    const dow = new Date(y, m, d).getDay();
+    const list = recurring.filter((r) => r.dow === dow).map((r) => ({ ...r, id: `r${r.dow}-${y}${m}${d}`, recurring: true, date: iso(y, m, d) }));
+    return list.concat(events.filter((e) => e.date === iso(y, m, d)));
+  };
+  const nice = (dateStr) => { const [y, m, d] = dateStr.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); };
+  const money = (n) => '$' + n.toLocaleString('en-US');
+
+  function renderCalendar() {
+    $('#monthLabel').textContent = `${MONTHS[view.m]} ${view.y}`;
+    const first = new Date(view.y, view.m, 1).getDay();
+    const days = new Date(view.y, view.m + 1, 0).getDate();
+    const prevDays = new Date(view.y, view.m, 0).getDate();
+    let html = DOW.map((d) => `<div class="dow">${d}</div>`).join('');
+    const cells = Math.ceil((first + days) / 7) * 7;
+    for (let i = 0; i < cells; i++) {
+      const d = i - first + 1;
+      if (d < 1 || d > days) { html += `<div class="cell out"><span class="num">${d < 1 ? prevDays + d : d - days}</span></div>`; continue; }
+      const isToday = view.y === today.getFullYear() && view.m === today.getMonth() && d === today.getDate();
+      const evs = eventsOn(view.y, view.m, d);
+      html += `<div class="cell${isToday ? ' today' : ''}"><span class="num">${d}</span>${evs.map((e) => e.recurring
+        ? `<span class="ev" title="${esc(e.title)} · ${esc(e.time)}">${esc(e.time.replace(':00', '').replace(' ', ''))} ${esc(e.title)}</span>`
+        : `<button class="ev ${e.closed ? 'closed' : 'special'}" data-ev="${e.id}" aria-pressed="${e.id === selected}" title="${esc(e.title)}">${esc(e.title)}</button>`).join('')}</div>`;
+    }
+    $('#calGrid').innerHTML = html;
+    const monthEvents = events.filter((e) => e.date.startsWith(`${view.y}-${pad(view.m + 1)}`)).sort((a, b) => a.date.localeCompare(b.date));
+    $('#agendaTitle').textContent = `Special events in ${MONTHS[view.m]}`;
+    $('#agenda').innerHTML = monthEvents.length ? monthEvents.map((e) => {
+      const [, mm, dd] = e.date.split('-').map(Number);
+      const pct = e.goal ? Math.min(100, Math.round((e.raised / e.goal) * 100)) : null;
+      return `<button data-ev="${e.id}"><span class="date"><span>${MONTHS[mm - 1].slice(0, 3)}</span><b>${dd}</b></span><span><b style="font-size:13.5px">${esc(e.title)}</b><br><span class="note">${esc(e.time)}${pct !== null ? ` · ${pct}% funded` : e.need ? ` · ${e.vols.length + (e.extraVols || 0)} of ${e.need} volunteers` : ''}</span></span></button>`;
+    }).join('') : '<p class="note" style="margin:0">No special events yet this month. Click "Add an event" to plan one.</p>';
+  }
+
+  const icon = {
+    when: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    where: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    lead: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>',
+  };
+
+  function renderDetail() {
+    const e = events.find((x) => x.id === selected);
+    if (!e || e.closed) { $('#eventDetail').innerHTML = ''; return; }
+    const lead = P[e.lead];
+    const co = e.colead ? P[e.colead] : null;
+    const volCount = e.vols.length + (e.extraVols || 0);
+    const volPct = e.need ? Math.min(100, Math.round((volCount / e.need) * 100)) : 0;
+    let fund = '';
+    if (e.goal) {
+      const pct = Math.min(100, Math.round((e.raised / e.goal) * 100));
+      const units = e.unit ? Math.floor(e.raised / e.unit) : 0;
+      const totalUnits = e.unit ? Math.round(e.goal / e.unit) : 0;
+      fund = `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h2>Giving toward the goal</h2><span class="pill ok">${pct}% there</span></div>
+        <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span style="font:600 32px var(--sans);font-variant-numeric:tabular-nums">${money(e.raised)}</span><span class="note">of ${money(e.goal)} from ${e.giverCount} givers</span></div>
+        <div class="progress" role="img" aria-label="${pct}% of the goal raised"><div style="width:${pct}%"></div></div>
+        ${e.unit ? `<div><p style="margin:0 0 8px;font-size:13px"><b>${units} of ${totalUnits} ${e.unitName}</b> paid for. ${esc(e.note || '')}</p><div class="food boxes" role="img" aria-label="${units} of ${totalUnits} ${e.unitName} funded">${Array.from({ length: totalUnits }, (_, i) => `<i class="${i < units ? 'on' : ''}"></i>`).join('')}</div></div>` : ''}
+        <div><h2 style="font-size:13px;margin-bottom:4px">Recent gifts</h2>${e.gifts.map(([n, a, d]) => `<div class="person"><span class="avatar gold">${n === 'Anonymous' ? '–' : initials(n.replace('Sample Giver ', 'G '))}</span><span class="grow">${esc(n)}<br><span class="note">${esc(d)}</span></span><b style="font-variant-numeric:tabular-nums">${money(a)}</b></div>`).join('')}
+        ${e.giverCount > e.gifts.length ? `<p class="note" style="margin:6px 0 0">+ ${e.giverCount - e.gifts.length} more givers</p>` : ''}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" data-gift="${e.id}">Record a gift</button><button class="btn" data-toast="In the real dashboard, this copies a giving link you can text or post.">Share giving link</button></div>
+      </div>`;
+    }
+    $('#eventDetail').innerHTML = `<div class="card" style="gap:18px">
+      <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:start">
+        <div><p class="note" style="margin:0 0 4px;text-transform:uppercase;letter-spacing:.08em">${esc(nice(e.date))}</p><h1 style="font-size:30px">${esc(e.title)}</h1></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-toast="In the real dashboard, this sends a reminder to everyone signed up.">Remind volunteers</button><button class="btn gold" data-signup="${e.id}">Sign up to help</button></div>
+      </div>
+      <div class="ev-grid">
+        <div class="card" style="background:var(--bg)">
+          <h2>When &amp; where</h2>
+          <div class="facts">
+            <div>${icon.when}<span>${esc(nice(e.date))}<br>${esc(e.time)}</span></div>
+            ${e.where ? `<div>${icon.where}<span>${esc(e.where)}</span></div>` : ''}
+          </div>
+          <h2 style="margin-top:6px">Who's leading it</h2>
+          ${[lead, co].filter(Boolean).map((p, i) => `<div class="person"><span class="avatar">${initials(p.name)}</span><span class="grow"><b>${esc(p.name)}</b> · ${i ? 'Co-lead' : 'Lead'}<br><span class="note">${esc(p.role)} · <span style="white-space:nowrap">${esc(p.phone)}</span></span></span><button class="btn" data-dm="${p.id}">Message</button></div>`).join('')}
+        </div>
+        <div class="card" style="background:var(--bg)">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2>Volunteers</h2><span class="note"><b style="color:var(--ink)">${volCount}</b> of ${e.need} needed</span></div>
+          <div class="progress" role="img" aria-label="${volCount} of ${e.need} volunteers"><div style="width:${volPct}%"></div></div>
+          <div>${e.vols.map(([id, job]) => { const p = id === 'you' ? { name: 'You' } : P[id]; return `<div class="person"><span class="avatar${id === 'you' ? ' gold' : ''}">${initials(p.name)}</span><span class="grow">${esc(p.name)}</span><span class="note">${esc(job)}</span></div>`; }).join('')}
+          ${e.extraVols ? `<p class="note" style="margin:6px 0 0">+ ${e.extraVols} more signed up</p>` : ''}</div>
+          ${volCount < e.need ? `<p class="note" style="margin:0;color:var(--warn)">Still need ${e.need - volCount} more. Tip: ping a team from Messages.</p>` : '<p class="note" style="margin:0;color:var(--good)">Fully staffed.</p>'}
+        </div>
+        ${fund || `<div class="card" style="background:var(--bg)"><h2>Giving</h2><p class="note" style="margin:0">No fundraising goal for this event. Add one when you create an event, and progress shows up here.</p></div>`}
+      </div>
+    </div>`;
+  }
+
+  function selectEvent(id) {
+    selected = id;
+    renderCalendar(); renderDetail();
+    $('#eventDetail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-ev]');
+    if (b) selectEvent(+b.dataset.ev);
+    const su = ev.target.closest('[data-signup]');
+    if (su) {
+      const e = events.find((x) => x.id === +su.dataset.signup);
+      if (e.vols.some(([id]) => id === 'you')) { toast("You're already signed up"); return; }
+      e.vols.push(['you', 'Greeters']); renderDetail(); renderCalendar(); renderHomeEvent(); toast(`You're signed up. ${P[e.lead].name} will see it right away.`);
+    }
+    const g = ev.target.closest('[data-gift]');
+    if (g) {
+      const e = events.find((x) => x.id === +g.dataset.gift);
+      e.raised += 50; e.giverCount += 1; e.gifts.unshift(['You', 50, 'Today (example)']);
+      renderDetail(); renderCalendar(); renderHomeEvent(); toast('Gift of $50 recorded. Two more food boxes paid for!');
+    }
+    const dm = ev.target.closest('[data-dm]');
+    if (dm) { openChannel('dm-' + dm.dataset.dm); show('messages'); }
+  });
+  $('#prevMonth').addEventListener('click', () => { view.m--; if (view.m < 0) { view.m = 11; view.y--; } renderCalendar(); });
+  $('#nextMonth').addEventListener('click', () => { view.m++; if (view.m > 11) { view.m = 0; view.y++; } renderCalendar(); });
+  $('#leadSelect').innerHTML = people.map((p) => `<option value="${p.id}">${esc(p.name)} (${esc(p.role)})</option>`).join('');
+  $('#addEventBtn').addEventListener('click', () => { $('#addEventCard').hidden = false; $('#addEventForm [name=title]').focus(); });
+  $('#cancelEvent').addEventListener('click', () => { $('#addEventCard').hidden = true; });
+  $('#addEventForm').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const f = new FormData(ev.target);
+    const [hh, mi] = String(f.get('time') || '10:00').split(':').map(Number);
+    const time = `${((hh + 11) % 12) + 1}:${pad(mi)} ${hh < 12 ? 'AM' : 'PM'}`;
+    const goal = Number(f.get('goal')) || 0;
+    const e = { id: nextId++, date: String(f.get('date')), title: String(f.get('title')).trim() || 'New event', time, where: String(f.get('where')), lead: String(f.get('lead')), need: Number(f.get('need')) || 0, vols: [[String(f.get('lead')), 'Lead']] };
+    if (goal) Object.assign(e, { goal, raised: 0, giverCount: 0, gifts: [] });
+    events.push(e);
+    const [y, m] = e.date.split('-').map(Number); view = { y, m: m - 1 };
+    $('#addEventCard').hidden = true; ev.target.reset();
+    selectEvent(e.id);
+    toast(`"${e.title}" added. ${P[e.lead].name} was notified as the lead.`);
+  });
+
+  function renderHomeEvent() {
+    const e = events.find((x) => x.id === 4);
+    const pct = Math.min(100, Math.round((e.raised / e.goal) * 100));
+    const volCount = e.vols.length + (e.extraVols || 0);
+    $('#homeEvent').innerHTML = `<div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">
+      <div><p class="note" style="margin:0;text-transform:uppercase;letter-spacing:.08em">Coming up · ${esc(nice(e.date))}</p><h2 style="font:700 24px var(--serif);margin-top:2px">${esc(e.title)}</h2></div>
+      <button class="btn" data-go="calendar" data-ev="4">Open event</button></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
+        <div style="display:grid;gap:6px"><span class="note">${money(e.raised)} of ${money(e.goal)} raised · ${Math.floor(e.raised / 25)} of ${e.goal / 25} food boxes</span><div class="progress"><div style="width:${pct}%"></div></div></div>
+        <div style="display:grid;gap:6px"><span class="note">${volCount} of ${e.need} volunteers signed up</span><div class="progress"><div style="width:${Math.round((volCount / e.need) * 100)}%"></div></div></div>
+      </div>`;
+  }
+
+  // ================= MESSAGES =================
+  const chans = [
+    ...teams.map((t) => ({ id: 't-' + t.id, kind: 'team', team: t.id, name: '#' + t.handle, title: t.name })),
+    { id: 'dm-dana', kind: 'dm', person: 'dana' },
+    { id: 'dm-marcus', kind: 'dm', person: 'marcus' },
+    { id: 'dm-grace', kind: 'dm', person: 'grace' },
+  ];
+  const threads = {
+    't-ushers': [
+      { from: 'kevin', at: 'Thu 8:12 PM', text: '@ushers I’ll be out of town Sunday the 1st for a family trip. Can someone cover the 10:30 AM front doors?' },
+      { from: 'luis', at: 'Thu 8:40 PM', text: 'I’ve got it, Kevin. Safe travels!' },
+      { from: 'marcus', at: 'Fri 7:05 AM', text: 'Thanks Luis. Reminder @ushers: we need 4 of us in the parking lot for the food drive on Dec 19. Sign up on the calendar.' },
+    ],
+    't-leaders': [
+      { from: 'dana', at: 'Wed 2:15 PM', text: 'Food drive update: we’re at $2,140 of $3,000! 85 food boxes covered. Can we mention it Sunday?' },
+      { from: 'grace', at: 'Wed 3:02 PM', text: 'Yes, I’ll add it to the announcement slide before worship.' },
+    ],
+    't-outreach': [
+      { from: 'dana', at: 'Tue 10:30 AM', text: '@outreach packing night is Friday Dec 18 at 6. We still need 7 more helpers for the food drive itself.' },
+    ],
+    't-worship': [{ from: 'grace', at: 'Mon 6:45 PM', text: 'Set list for Sunday is posted. Rehearsal Thursday at 7.' }],
+    't-care': [{ from: 'ben', at: 'Mon 9:00 AM', text: 'Five care visits are scheduled this week. @care please check the shared notes before Thursday.' }],
+    't-kids': [{ from: 'amy', at: 'Sun 1:10 PM', text: 'Great morning with the kids today! We’ll do a craft station at the food drive.' }],
+    'dm-dana': [{ from: 'dana', at: 'Yesterday', text: 'Do you think we can get the church van for box pickups on the 20th?' }],
+    'dm-marcus': [{ from: 'marcus', at: 'Fri', text: 'Parking lot plan for the food drive is in the event notes.' }],
+    'dm-grace': [{ from: 'grace', at: 'Thu', text: 'Thanks for the slides!' }],
+  };
+  const unread = { 't-ushers': 2, 't-outreach': 1, 'dm-dana': 1 };
+  let current = 't-ushers';
+  let mode = 'thread';
+
+  const chanName = (c) => c.kind === 'dm' ? P[c.person].name : c.name;
+  const handleOf = (p) => p.name.split(' ')[0].toLowerCase();
+  function renderText(t) {
+    return esc(t).replace(/@([a-z][a-z-]*)/gi, (m0, h) => {
+      const team = teams.find((x) => x.handle === h.toLowerCase());
+      const person = people.find((p) => handleOf(p) === h.toLowerCase());
+      return team || person ? `<span class="mention">@${esc(h)}</span>` : m0;
+    });
+  }
+  function renderChans() {
+    const btn = (c) => `<button class="chan" data-chan="${c.id}" aria-current="${c.id === current && mode === 'thread'}"><span>${c.kind === 'dm' ? esc(P[c.person].name) : esc(c.name)}</span>${unread[c.id] ? `<span class="unread">${unread[c.id]}</span>` : ''}</button>`;
+    $('#chanList').innerHTML = `<h3>Teams &amp; groups</h3>${chans.filter((c) => c.kind !== 'dm').map(btn).join('')}<button class="chan" id="newGroup" style="color:var(--gold-strong);font-weight:500">+ New group</button><h3>Direct messages</h3>${chans.filter((c) => c.kind === 'dm').map(btn).join('')}`;
+    const total = Object.values(unread).reduce((a, b) => a + b, 0);
+    $('#msgCount').textContent = total; $('#msgCount').hidden = total === 0;
+  }
+  function membersOf(c) {
+    if (c.kind === 'dm') return [P[c.person]];
+    if (c.team) return teamMembers(c.team);
+    return c.members.map((id) => P[id]);
+  }
+  function renderThread() {
+    if (mode === 'newgroup') {
+      $('#thread').innerHTML = `<form class="groupform" id="groupForm">
+        <div><h2>New group</h2><p class="note" style="margin:4px 0 0">For example, a group for everyone serving at the food drive.</p></div>
+        <label class="form" style="grid-template-columns:1fr"><span style="font-size:12px;color:var(--soft)">Group name</span><input name="name" required placeholder="food-drive" style="font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--line);border-radius:8px"></label>
+        <div><span style="font-size:12px;color:var(--soft)">Who's in it</span><div class="checks" style="margin-top:6px">${people.map((p) => `<label><input type="checkbox" name="m" value="${p.id}"${['dana', 'marcus'].includes(p.id) ? ' checked' : ''}>${esc(p.name)} <span class="note">${esc(p.role)}</span></label>`).join('')}</div></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="cancelGroup">Cancel</button><button class="btn gold">Create group</button></div>
+      </form>`;
+      return;
+    }
+    const c = chans.find((x) => x.id === current);
+    const mem = membersOf(c);
+    const head = c.kind === 'dm'
+      ? `<div><h2>${esc(P[c.person].name)}</h2><p>${esc(P[c.person].role)} · ${esc(P[c.person].phone)}</p></div>`
+      : `<div><h2>${esc(c.name)} <span class="note" style="font-weight:400">${esc(c.title)}</span></h2><p>${mem.length} members: ${mem.map((p) => esc(p.name)).join(', ')}</p></div>`;
+    $('#thread').innerHTML = `<div class="thread-head">${head}</div>
+      <div class="msgs" id="msgs">${(threads[c.id] || []).map((m) => {
+        const p = m.from === 'you' ? { name: 'You' } : P[m.from];
+        return `<div class="m"><span class="avatar${m.from === 'you' ? ' gold' : ''}">${initials(p.name)}</span><div style="min-width:0"><span class="who">${esc(p.name)}<span class="time">${esc(m.at)}</span></span><p>${renderText(m.text)}</p>${m.sys ? `<div class="sys">${esc(m.sys)}</div>` : ''}</div></div>`;
+      }).join('') || '<p class="note">No messages yet. Say hello!</p>'}</div>
+      <form class="composer" id="composer" autocomplete="off">
+        <div class="suggest" id="suggest" hidden></div>
+        <input id="msgInput" aria-label="Message" placeholder="Message ${esc(chanName(c))}. Type @ to ping someone">
+        <button class="btn gold">Send</button>
+      </form>`;
+    const box = $('#msgs'); box.scrollTop = box.scrollHeight;
+  }
+  function openChannel(id) {
+    current = id; mode = 'thread'; delete unread[id];
+    renderChans(); renderThread();
+  }
+  $('#chanList').addEventListener('click', (ev) => {
+    if (ev.target.closest('#newGroup')) { mode = 'newgroup'; renderChans(); renderThread(); return; }
+    const b = ev.target.closest('[data-chan]');
+    if (b) openChannel(b.dataset.chan);
+  });
+
+  // @mention suggestions
+  let sugg = [], suggIdx = 0;
+  function mentionQuery(input) {
+    const upto = input.value.slice(0, input.selectionStart);
+    const m = upto.match(/(^|\s)@([a-z-]*)$/i);
+    return m ? m[2].toLowerCase() : null;
+  }
+  function updateSuggest(input) {
+    const q = mentionQuery(input);
+    const box = $('#suggest');
+    if (q === null) { box.hidden = true; sugg = []; return; }
+    sugg = [
+      ...teams.map((t) => ({ handle: t.handle, label: `@${t.handle}`, sub: `${teamMembers(t.id).length} people · ${t.name}` })),
+      ...people.map((p) => ({ handle: handleOf(p), label: `@${handleOf(p)}`, sub: `${p.name} · ${p.role}` })),
+    ].filter((s) => s.handle.startsWith(q)).slice(0, 6);
+    suggIdx = 0;
+    box.hidden = !sugg.length;
+    box.innerHTML = sugg.map((s, i) => `<button type="button" data-handle="${s.handle}" class="${i === 0 ? 'on' : ''}"><b>${esc(s.label)}</b><span>${esc(s.sub)}</span></button>`).join('');
+  }
+  function applyMention(input, handle) {
+    const pos = input.selectionStart;
+    const before = input.value.slice(0, pos).replace(/@([a-z-]*)$/i, '@' + handle + ' ');
+    input.value = before + input.value.slice(pos);
+    input.focus(); input.setSelectionRange(before.length, before.length);
+    $('#suggest').hidden = true;
+  }
+  $('#thread').addEventListener('input', (ev) => { if (ev.target.id === 'msgInput') updateSuggest(ev.target); });
+  $('#thread').addEventListener('keydown', (ev) => {
+    if (ev.target.id !== 'msgInput' || $('#suggest').hidden || !sugg.length) return;
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      ev.preventDefault(); suggIdx = (suggIdx + (ev.key === 'ArrowDown' ? 1 : sugg.length - 1)) % sugg.length;
+      [...$('#suggest').children].forEach((b, i) => b.classList.toggle('on', i === suggIdx));
+    } else if (ev.key === 'Enter' || ev.key === 'Tab') { ev.preventDefault(); applyMention(ev.target, sugg[suggIdx].handle); }
+    else if (ev.key === 'Escape') $('#suggest').hidden = true;
+  });
+  $('#thread').addEventListener('click', (ev) => {
+    const s = ev.target.closest('[data-handle]');
+    if (s) applyMention($('#msgInput'), s.dataset.handle);
+    if (ev.target.closest('#cancelGroup')) openChannel(current);
+  });
+  $('#thread').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    if (ev.target.id === 'groupForm') {
+      const f = new FormData(ev.target);
+      const handle = String(f.get('name')).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'new-group';
+      const members = f.getAll('m').map(String);
+      const id = 'g-' + handle;
+      chans.splice(teams.length, 0, { id, kind: 'group', name: '#' + handle, title: 'Group', members });
+      threads[id] = [{ from: 'you', at: 'Just now', text: `Created #${handle}. Welcome, everyone!`, sys: `Added ${members.length} people` }];
+      openChannel(id); toast(`Group #${handle} created with ${members.length} people`);
+      return;
+    }
+    const input = $('#msgInput');
+    const text = input.value.trim();
+    if (!text) return;
+    const notified = new Set();
+    (text.match(/@([a-z][a-z-]*)/gi) || []).forEach((m) => {
+      const h = m.slice(1).toLowerCase();
+      const t = teams.find((x) => x.handle === h);
+      if (t) teamMembers(t.id).forEach((p) => notified.add(p.name));
+      const p = people.find((x) => handleOf(x) === h);
+      if (p) notified.add(p.name);
+    });
+    const msg = { from: 'you', at: 'Just now', text };
+    if (notified.size) msg.sys = `Notified ${notified.size} ${notified.size === 1 ? 'person' : 'people'}: ${[...notified].join(', ')}`;
+    (threads[current] = threads[current] || []).push(msg);
+    renderThread();
+    if (notified.size) toast(`Pinged ${notified.size} ${notified.size === 1 ? 'person' : 'people'} by email and in the app`);
+    $('#msgInput').focus();
+  });
+
+  renderCalendar(); renderDetail(); renderHomeEvent(); renderChans(); renderThread();
+
+  let start0 = 'home';
+  try { start0 = (location.hash || '#home').slice(1); } catch (_) {}
+  show(start0);
+})();
+</script>
+<script>/* demo view signal: tells TrueLink HQ a church looked at its demo. Skipped for internal previews. */
+(function(){try{var q=location.search;if(/[?&]preview=1/.test(q))localStorage.setItem('tl_internal','1');if(localStorage.getItem('tl_internal'))return;var m=location.pathname.match(/\/demo\/([a-z0-9-]+)\//);if(!m)return;fetch('https://zjgxafxajnndfwolvvjs.supabase.co/functions/v1/demo-view?s='+m[1],{mode:'no-cors',keepalive:true}).catch(function(){});}catch(e){}})();</script>
+</body>
+</html>

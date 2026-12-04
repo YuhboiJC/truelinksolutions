@@ -29,3 +29,5 @@ export const stripeAction = (action, payload) => callFunction('stripe', action, 
 export const newsletterAction = (action, payload) => callFunction('newsletter', action, payload);
 export const opsAction = (action, payload) => callFunction('ops', action, payload);
 export const leadAgentAction = (action, payload) => callFunction('lead-agent', action, payload);
+export const outreachAction = (action, payload) => callFunction('outreach', action, payload);
+export const callInbox = (action, payload) => callFunction('inbox', action, payload);

@@ -23,11 +23,13 @@
     </div>
     <script>
       (async function () {
-        var token = new URLSearchParams(location.search).get('token') || '';
+        var qs = new URLSearchParams(location.search);
+        var outreach = qs.get('outreach');
+        var token = outreach || qs.get('token') || '';
         var title = document.getElementById('title');
         var msg = document.getElementById('msg');
         try {
-          var res = await fetch('https://zjgxafxajnndfwolvvjs.supabase.co/functions/v1/leads/unsubscribe', {
+          var res = await fetch('https://zjgxafxajnndfwolvvjs.supabase.co/functions/v1/' + (outreach ? 'outreach' : 'leads') + '/unsubscribe', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ token: token })

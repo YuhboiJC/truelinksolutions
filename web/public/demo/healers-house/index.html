@@ -973,5 +973,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   show(start0);
 })();
 </script>
+<script>/* demo view signal: tells TrueLink HQ a church looked at its demo. Skipped for internal previews. */
+(function(){try{var q=location.search;if(/[?&]preview=1/.test(q))localStorage.setItem('tl_internal','1');if(localStorage.getItem('tl_internal'))return;var m=location.pathname.match(/\/demo\/([a-z0-9-]+)\//);if(!m)return;fetch('https://zjgxafxajnndfwolvvjs.supabase.co/functions/v1/demo-view?s='+m[1],{mode:'no-cors',keepalive:true}).catch(function(){});}catch(e){}})();</script>
 </body>
 </html>

@@ -74,3 +74,24 @@ cd hq  && npm install && npm run dev   # dashboard on :5174
 TrueLink's own accounts are rows in `services` with `contact_id` null, plus billing fields
 (`payment_method`, `payment_connected`, `last_paid_on`, `login_email`, `who_can_access`). They also appear in the
 daily renewal email. Team access (who can sign in) is the `admins` table, managed in Settings.
+
+---
+
+# Update (Dec 2026): HQ current state
+
+**Branch `hq-latest` is a snapshot of what is live on Hostinger + Supabase `zjgxafxajnndfwolvvjs`. Do NOT deploy over live hosting without comparing first.**
+
+## HQ tabs (hq/src/components/Layout.jsx)
+Overview · Weekly plan (`/plan`, weekly_checks) · Pipeline · Church Outreach (`/outreach`: call list, import, intro/demo emails, status, notes, call log, demo-view tracking) · Inbox (`info@` mailbox sync, replies matched to leads, Calendly bookings) · Email activity (Resend events per send) · Contacts · Services (tools & platforms tracker) · Invoices · Newsletter · Testimonials · Church console (link to https://app.truelinksolutions.com; bridge function `church-console` also exists) · Settings. Plus a notification bell.
+
+## Edge functions (all `verify_jwt=false`; they check auth themselves)
+`leads`, `stripe`, `newsletter`, `ops`, `lead-agent`, `outreach`, `inbox`, `email-events`, `demo-view`, `church-console`, `unsubscribe`, `send-welcome-email`. Shared code in `supabase/functions/_shared/` (some functions are self-contained: email-events, demo-view, church-console, unsubscribe, send-welcome-email).
+
+## Resend webhooks
+- `email-events` (outreach): `https://<project>.supabase.co/functions/v1/email-events?s=<app_settings.outreach_webhook_secret>`; events: sent, delivered, delivery_delayed, opened, clicked, bounced, complained, failed. Updates `outreach_sends` / `outreach_email_events`, notifies on first open, suppresses bounces/complaints.
+- `newsletter/resend-webhook` (newsletter sends): delivered, opened, clicked, bounced, complained.
+- Demo tracking: demo pages call `demo-view?s=<slug>`; mailbox sync: pg_cron `hq-inbox-sync` every 5 min.
+
+## Database
+`supabase/migrations/` holds every live migration under its live version name, plus `20261203000000_live_drift_catchup.sql` for hand-applied objects (cron jobs, trigger). Secrets are NOT in git: the pg_net welcome-email migration uses a placeholder (`REPLACE_WITH_RANDOM_SECRET`); `app_settings` values must be set by hand (keys listed in `.env.example`).
+Tables — contacts: `contacts`; church leads/pipeline: `outreach_leads` (two-way synced to `contacts.status` by triggers); emails: `outreach_sends`, `outreach_email_events`, `newsletter_sends`, `inbox_messages`, `notifications`; calls: `outreach_notes` (type `call`) + `outreach_leads.last_called_at`; tasks: `weekly_checks`, `lead_jobs`/`lead_research` (AI lead finder).
